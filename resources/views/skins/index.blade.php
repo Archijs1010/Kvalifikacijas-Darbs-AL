@@ -119,28 +119,30 @@
         </form>
     </div>
 
-    <div class="rounded-xl border border-zinc-800 bg-zinc-900">
+    <div class="overflow-x-auto rounded-xl border border-zinc-800 bg-zinc-900">
         <table class="w-full text-sm">
             <thead>
             <tr class="border-b border-zinc-800 text-left text-xs uppercase tracking-wide text-zinc-500">
-                <th class="px-5 py-3 font-medium">Skin</th>
+                <th class="w-[16rem] px-5 py-3 font-medium">Skin</th>
                 <th class="px-5 py-3 font-medium">Min Float</th>
                 <th class="px-5 py-3 font-medium">Max Float</th>
                 <th class="px-5 py-3 font-medium">Phase</th>
                 <th class="px-5 py-3 font-medium">Status</th>
                 <th class="px-5 py-3 font-medium">Price change</th>
                 <th class="px-5 py-3 font-medium">Import</th>
-                <th class="px-5 py-3 font-medium text-right">Actions</th>
+                <th class="whitespace-nowrap px-5 py-3 font-medium text-right">Actions</th>
             </tr>
             </thead>
             <tbody>
             @forelse ($skins as $skin)
                 <tr class="border-b border-zinc-800/60 last:border-0">
                     <td class="px-5 py-3">
-                        <a href="{{ route('skins.sales', $skin) }}" class="hover:text-sky-400">{{ $skin->market_hash_name }}</a>
-                        @if ($skin->note)
-                            <p class="mt-0.5 max-w-xs truncate text-xs text-zinc-500" title="{{ $skin->note }}">{{ $skin->note }}</p>
-                        @endif
+                        <div class="max-w-[16rem]">
+                            <a href="{{ route('skins.sales', $skin) }}" class="block truncate hover:text-sky-400">{{ $skin->market_hash_name }}</a>
+                            @if ($skin->note)
+                                <p class="mt-0.5 truncate text-xs text-zinc-500" title="{{ $skin->note }}">{{ $skin->note }}</p>
+                            @endif
+                        </div>
                     </td>
                     <td class="px-5 py-3 text-zinc-400">{{ $skin->min_float ?? '—' }}</td>
                     <td class="px-5 py-3 text-zinc-400">{{ $skin->max_float ?? '—' }}</td>
@@ -167,8 +169,8 @@
                         <span class="js-import-status mt-1 block max-w-[12rem] text-xs leading-snug break-words"></span>
                     </td>
 
-                    <td class="px-5 py-3">
-                        <div class="flex items-center justify-end gap-4">
+                    <td class="whitespace-nowrap px-5 py-3">
+                        <div class="flex items-center justify-end gap-3">
                             <form method="POST" action="{{ route('skins.favorite', $skin) }}">
                                 @csrf
                                 @method('PATCH')
