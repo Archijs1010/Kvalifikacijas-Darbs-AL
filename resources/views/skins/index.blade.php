@@ -6,12 +6,15 @@
 
         <form method="GET" action="{{ route('skins.index') }}"
               class="flex flex-wrap items-end gap-3">
-            <label class="flex items-center gap-2 text-sm text-zinc-300">
-                <input type="checkbox" name="favorites" value="1" @checked($favoritesOnly)
-                       onchange="this.form.submit()"
-                       class="h-4 w-4 rounded border-zinc-700 bg-zinc-950 text-sky-600 focus:ring-sky-500">
-                Favorites only
-            </label>
+            <div class="flex flex-col gap-1">
+                <span class="text-xs uppercase tracking-wide text-zinc-500">Favorites</span>
+                <label class="flex items-center gap-2 py-1.5 text-sm text-zinc-300">
+                    <input type="checkbox" name="favorites" value="1" @checked($favoritesOnly)
+                           onchange="this.form.submit()"
+                           class="h-4 w-4 rounded border-zinc-700 bg-zinc-950 text-sky-600 focus:ring-sky-500">
+                    Favorites only
+                </label>
+            </div>
 
             <div class="flex flex-col gap-1">
                 <label for="sort" class="text-xs uppercase tracking-wide text-zinc-500">Sort by</label>
