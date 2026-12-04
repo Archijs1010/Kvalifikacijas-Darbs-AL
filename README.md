@@ -1,58 +1,120 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# CSFloat Tracker
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+CSFloat Tracker ir Laravel tīmekļa lietotne CS2 skinu pārdošanas vēstures uzskaitei. Tā ļauj pievienot sekotos skinus, importēt to pārdošanas datus no CSFloat API un apskatīt statistiku, grafikus un darījumu vēsturi.
 
-## About Laravel
+## Kas tas ir
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+- Sekoto skinu saraksts ar min/max float, fāzi, statusu, iecienītākajiem un piezīmēm.
+- Pārdošanas datu imports no CSFloat API vienam skinam vai visiem iespējotajiem skiniem uzreiz.
+- Pārdošanas vēsture ar filtriem pēc skina, fāzes, float, cenas un datuma.
+- Kārtošana pēc cenas, float un paint seed.
+- Katram skinam atsevišķa statistika un cenu/float grafiks.
+- Kopējā Analytics lapa ar izvēlēta skina statistiku un grafiku.
+- API pieprasījumu uzskaite un CSFloat kļūdu apstrāde, tostarp rate limit.
+- Gaišs/tumšs dizains un vairākas krāsu shēmas.
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+Lietotne paredzēta vienam lietotājam un lokālai lietošanai. Autentifikācija nav iekļauta.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## Tehnoloģijas
 
-## Learning Laravel
+- PHP 8.3+
+- Laravel 13
+- SQLite
+- Blade
+- Tailwind CSS (CDN)
+- Chart.js
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+## Prasības
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+- PHP 8.3 vai jaunāks ar `pdo_sqlite` paplašinājumu
+- Composer 2
+- SQLite
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+Node.js un npm nav obligāti, jo lietotnes saskarne izmanto Tailwind CSS no CDN.
 
-## Agentic Development
+## Uzstādīšana
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+### 1. Atkarības
 
-```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+```powershell
+composer install
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+### 2. Vides fails
 
-## Contributing
+Windows PowerShell:
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+```powershell
+Copy-Item .env.example .env
+php artisan key:generate
+```
 
-## Code of Conduct
+Linux/macOS:
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+```bash
+cp .env.example .env
+php artisan key:generate
+```
 
-## Security Vulnerabilities
+### 3. Datubāze
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+Izveido SQLite failu, ja tā vēl nav, un palaid migrācijas:
 
-## License
+```powershell
+php -r "file_exists('database/database.sqlite') || touch('database/database.sqlite');"
+php artisan migrate
+```
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+### 4. CSFloat API atslēga
+
+Atver `.env` un ieraksti savu API atslēgu:
+
+```dotenv
+CSFLOAT_API_KEY=your_api_key_here
+```
+
+Atslēgu var iegūt savā CSFloat konta API iestatījumos. Bez tās lietotne ielādēsies, bet importi atgriezīs autentifikācijas kļūdu.
+
+### 5. Palaist lietotni
+
+```powershell
+php artisan serve
+```
+
+Atver pārlūkā:
+
+```text
+http://localhost:8000
+```
+
+## Kā lietot
+
+1. Sadaļā **Tracked Skins** pievieno skina precīzu `market_hash_name`, piemēram, `AK-47 | Redline (Field-Tested)`.
+2. Dashboard lapā spied **Import All Sales**, lai importētu visus iespējotos skinus, vai izmanto importa pogu konkrētam skinam.
+3. Sadaļā **Sales History** filtrē un kārto pārdošanas datus.
+4. Skina lapā apskati statistiku, grafikus un konkrētā skina pārdošanas vēsturi.
+5. Sadaļā **Analytics** apskati izvēlētā skina kopējo statistiku un grafiku.
+
+## Testi
+
+```powershell
+php artisan test
+```
+
+Testi izmanto atmiņā esošu SQLite datubāzi un neveic reālus CSFloat API pieprasījumus.
+
+## API pārbaude
+
+Ja nepieciešams pārbaudīt API atslēgu un savienojumu:
+
+```powershell
+php artisan csfloat:test
+```
+
+Šī komanda veic reālu CSFloat API pieprasījumu un patērē API limitu.
+
+## Piezīmes
+
+- `.env` un `database/database.sqlite` netiek pievienoti Git repozitorijam.
+- **Import All Sales** veic vienu API pieprasījumu par katru iespējoto skinu.
+- CSFloat API limiti tiek ievēroti: pie rate limit importa darbība tiek pārtraukta un lietotājam parādīts gaidīšanas laiks.
