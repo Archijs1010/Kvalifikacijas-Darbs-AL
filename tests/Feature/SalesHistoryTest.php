@@ -125,7 +125,7 @@ class SalesHistoryTest extends TestCase
     }
 
     #[Test]
-    public function it_lists_only_the_phases_actually_in_the_database(): void
+    public function it_lists_the_standard_phases_and_rejects_pearl(): void
     {
         $this->doppler('Phase 4');
         $this->doppler('Sapphire');
@@ -134,7 +134,8 @@ class SalesHistoryTest extends TestCase
 
         $this->assertStringContainsString('value="Phase 4"', $html);
         $this->assertStringContainsString('value="Sapphire"', $html);
-        $this->assertStringNotContainsString('value="Ruby"', $html);
+        $this->assertStringContainsString('value="Ruby"', $html);
+        $this->assertStringNotContainsString('value="Pearl"', $html);
     }
 
     #[Test]

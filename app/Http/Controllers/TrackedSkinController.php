@@ -59,6 +59,77 @@ class TrackedSkinController extends Controller
         ]);
     }
 
+    public function sales(Request $request, TrackedSkin $skin): View
+    {
+        $minFloat = is_numeric($request->input('min_float')) ? (float) $request->input('min_float') : null;
+        $maxFloat = is_numeric($request->input('max_float')) ? (float) $request->input('max_float') : null;
+
+        $filtered = Sale::query()->where('market_hash_name', $skin->market_hash_name);
+
+        if ($minFloat !== null) {
+            $filtered->where('float_value', '>=', $minFloat);
+        }
+
+        if ($maxFloat !== null) {
+            $filtered->where('float_value', '<=', $maxFloat);
+        }
+
+        $sortColumns = [
+            'phase' => 'phase',
+            'price' => 'price',
+            'float' => 'float_value',
+            'seed' => 'paint_seed',
+        ];
+
+        $sort = $request->input('sort');
+        $sort = is_string($sort) && array_key_exists($sort, $sortColumns) ? $sort : null;
+        $direction = $request->input('direction') === 'desc' ? 'desc' : 'asc';
+
+        $salesQuery = clone $filtered;
+
+        if ($sort === null) {
+            $salesQuery->orderByDesc('sold_at');
+        } else {
+            $salesQuery->orderBy($sortColumns[$sort], $direction)->orderByDesc('sold_at');
+        }
+
+        $stored = (clone $filtered)
+            ->orderBy('sold_at')
+            ->get(['sold_at', 'price', 'float_value']);
+
+        $prices = $stored->pluck('price')->map(fn ($price) => (float) $price);
+
+        return view('skins.sales', [
+            'skin' => $skin,
+            'filters' => [
+                'min_float' => $minFloat,
+                'max_float' => $maxFloat,
+                'sort' => $sort,
+                'direction' => $direction,
+            ],
+            'hasSales' => Sale::query()->where('market_hash_name', $skin->market_hash_name)->exists(),
+            'stats' => [
+                'count' => $prices->count(),
+                'lowest' => $prices->min(),
+                'highest' => $prices->max(),
+                'average' => $prices->avg(),
+                'median' => $prices->median(),
+            ],
+            'chart' => $stored
+                ->filter(fn (Sale $sale) => $sale->sold_at !== null)
+                ->map(fn (Sale $sale) => [
+                    'date' => $sale->sold_at->format('Y-m-d H:i:s'),
+                    'price' => (float) $sale->price,
+                    'float' => $sale->float_value === null ? null : (float) $sale->float_value,
+                ])
+                ->values(),
+            'sales' => $salesQuery
+                ->paginate(25)
+                ->withQueryString(),
+            'priceChanges' => $this->priceChanges->forSkin($skin),
+        ]);
+    }
+
     private function resolveSort(mixed $sort): string
     {
         return is_string($sort) && in_array($sort, self::SORTS, true) ? $sort : 'favorites';
